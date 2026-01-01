@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Bread | Scripture Generator</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:italic,wght@0,400;1,600&family=Inter:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f9f7f2;      /* Soft Cream */
+            --accent-color: #7d8a76;  /* Sage Green */
+            --text-dark: #2c3e50;
+            --card-white: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-dark);
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .cross-icon {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            margin-bottom: 25px;
+            opacity: 0.7;
+        }
+
+        .verse-card {
+            background: var(--card-white);
+            padding: 60px 45px;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.04);
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(125, 138, 118, 0.1);
+        }
+
+        .verse-text {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.7rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-style: italic;
+            color: #34495e;
+        }
+
+        .verse-ref {
+            font-weight: 500;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            color: var(--accent-color);
+        }
+
+        .btn-generate {
+            margin-top: 45px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(125, 138, 118, 0.25);
+        }
+
+        .btn-generate:hover {
+            background: #6a7764;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(125, 138, 118, 0.4);
+        }
+
+        .btn-generate:active {
+            transform: translateY(-1px);
+        }
+
+        /* Smooth text transition */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 500px) {
+            .verse-card { padding: 40px 25px; }
+            .verse-text { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="cross-icon">†</div>
+
+        <div class="verse-card">
+            <div id="verse-content" class="fade-in">
+                <div class="verse-text" id="verse">
+                    "For I know the plans I have for you, declares the Lord, plans for welfare and not for evil, to give you a future and a hope."
+                </div>
+                <div class="verse-ref" id="reference">
+                    Jeremiah 29:11
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-generate" onclick="generateVerse()">RECEIVE SCRIPTURE</button>
+    </div>
+
+    <script>
+        const bibleVerses = [
+  { verse: "Do not fear, for I am with you; do not be dismayed, for I am your God.", ref: "Isaiah 41:10" },
+  { verse: "Do not fear, for I have redeemed you; I have called you by name; you are mine.", ref: "Isaiah 43:1" },
+  { verse: "Do not be afraid, for I am with you.", ref: "Isaiah 43:5" },
+  { verse: "For I am the Lord your God who takes hold of your right hand and says to you, 'Do not fear; I will help you.'", ref: "Isaiah 41:13" },
+  { verse: "Do not fear disgrace; you will not be put to shame.", ref: "Isaiah 54:4" },
+  { verse: "Do not be afraid of them, for I am with you and will rescue you.", ref: "Jeremiah 1:8" },
+  { verse: "And surely I am with you always, to the very end of the age.", ref: "Matthew 28:20" },
+  { verse: "Do not be afraid, little flock, for your Father has been pleased to give you the kingdom.", ref: "Luke 12:32" },
+  { verse: "Never will I leave you; never will I forsake you.", ref: "Hebrews 13:5" },
+  { verse: "So we say with confidence, 'The Lord is my helper; I will not be afraid.'", ref: "Hebrews 13:6" },
+  { verse: "Trust in the Lord with all your heart and do not lean on your own understanding.", ref: "Proverbs 3:5–6" },
+  { verse: "The heart is deceitful above all things.", ref: "Jeremiah 17:9" },
+  { verse: "There is a way that seems right to a person, but its end is the way to death.", ref: "Proverbs 14:12" },
+  { verse: "Do not be quickly provoked in your spirit.", ref: "Ecclesiastes 7:9" },
+  { verse: "Desire without knowledge is not good—how much more will hasty feet miss the way!", ref: "Proverbs 19:2" },
+  { verse: "This is the way; walk in it.", ref: "Isaiah 30:21" },
+  { verse: "Repent and turn away from all your offenses; then sin will not be your downfall.", ref: "Ezekiel 18:30" },
+  { verse: "Do not be deceived: God cannot be mocked.", ref: "Galatians 6:7" },
+  { verse: "Do not conform to the pattern of this world, but be transformed by the renewing of your mind.", ref: "Romans 12:2" },
+  { verse: "Human anger does not produce the righteousness that God desires.", ref: "James 1:20" },
+  { verse: "Above all else, guard your heart, for everything you do flows from it.", ref: "Proverbs 4:23" },
+  { verse: "Commit your work to the Lord, and your plans will be established.", ref: "Proverbs 16:3" },
+  { verse: "In their hearts humans plan their course, but the Lord establishes their steps.", ref: "Proverbs 16:9" },
+  { verse: "The Lord makes firm the steps of the one who delights in Him.", ref: "Psalm 37:23" },
+  { verse: "Let the peace of Christ rule in your hearts.", ref: "Colossians 3:15" },{ verse: "Be still before the Lord and wait patiently for him.", ref: "Psalm 37:7" },
+  { verse: "Wait for the Lord; be strong and take heart and wait for the Lord.", ref: "Psalm 27:14" },
+  { verse: "It is good to wait quietly for the salvation of the Lord.", ref: "Lamentations 3:26" },
+  { verse: "The Lord is good to those whose hope is in him, to the one who seeks him.", ref: "Lamentations 3:25" },
+  { verse: "But those who wait on the Lord will renew their strength.", ref: "Isaiah 40:31" },
+  { verse: "In repentance and rest is your salvation, in quietness and trust is your strength.", ref: "Isaiah 30:15" },
+  { verse: "There is a time for everything, and a season for every activity under the heavens.", ref: "Ecclesiastes 3:1" },
+  { verse: "Be silent before the Sovereign Lord.", ref: "Zephaniah 1:7" },
+  { verse: "The Lord will fight for you; you need only to be still.", ref: "Exodus 14:14" },
+  { verse: "My soul waits in silence for God alone.", ref: "Psalm 62:1" },
+
+  { verse: "If any of you lacks wisdom, you should ask God, who gives generously to all.", ref: "James 1:5" },
+  { verse: "Whether you turn to the right or to the left, you will hear a voice behind you, saying, 'This is the way; walk in it.'", ref: "Isaiah 30:21" },
+  { verse: "Commit your way to the Lord; trust in him and he will do this.", ref: "Psalm 37:5" },
+  { verse: "Trust in the Lord with all your heart and lean not on your own understanding.", ref: "Proverbs 3:5" },
+  { verse: "In all your ways submit to him, and he will make your paths straight.", ref: "Proverbs 3:6" },
+  { verse: "I will instruct you and teach you in the way you should go.", ref: "Psalm 32:8" },
+  { verse: "The steps of a good person are ordered by the Lord.", ref: "Psalm 37:23" },
+  { verse: "Show me your ways, Lord, teach me your paths.", ref: "Psalm 25:4" },
+  { verse: "Guide me in your truth and teach me.", ref: "Psalm 25:5" },
+  { verse: "You will keep in perfect peace those whose minds are steadfast.", ref: "Isaiah 26:3" },
+
+  { verse: "Peace I leave with you; my peace I give you.", ref: "John 14:27" },
+  { verse: "The mind governed by the Spirit is life and peace.", ref: "Romans 8:6" },
+  { verse: "Let us therefore make every effort to do what leads to peace.", ref: "Romans 14:19" },
+  { verse: "May the Lord of peace himself give you peace at all times.", ref: "2 Thessalonians 3:16" },
+  { verse: "And the peace of God, which transcends all understanding, will guard your hearts and your minds in Christ Jesus.", ref: "Philippians 4:7" }, { verse: "For God is not a God of disorder but of peace.", ref: "1 Corinthians 14:33" },
+  { verse: "The LORD gives strength to his people; the LORD blesses his people with peace.", ref: "Psalm 29:11" },
+  { verse: "You will go out in joy and be led forth in peace.", ref: "Isaiah 55:12" },
+  { verse: "Great peace have those who love your law, and nothing can make them stumble.", ref: "Psalm 119:165" },
+  { verse: "The fruit of righteousness will be peace; the effect of righteousness will be quietness and confidence forever.", ref: "Isaiah 32:17" },
+
+  { verse: "May the God of hope fill you with all joy and peace as you trust in him.", ref: "Romans 15:13" },
+  { verse: "Let the peace of Christ rule in your hearts, since as members of one body you were called to peace.", ref: "Colossians 3:15" },
+  { verse: "Turn from evil and do good; seek peace and pursue it.", ref: "Psalm 34:14" },
+  { verse: "The LORD will bless you and keep you; the LORD turn his face toward you and give you peace.", ref: "Numbers 6:24–26" },
+  { verse: "Those who trust in the LORD are like Mount Zion, which cannot be shaken.", ref: "Psalm 125:1" },
+
+  { verse: "The LORD is my strength and my song; he has become my salvation.", ref: "Exodus 15:2" },
+  { verse: "When the LORD takes pleasure in anyone’s way, he causes their enemies to make peace with them.", ref: "Proverbs 16:7" },
+  { verse: "The LORD is gracious and compassionate, slow to anger and rich in love.", ref: "Psalm 145:8" },
+  { verse: "Cast all your anxiety on him because he cares for you.", ref: "1 Peter 5:7" },
+  { verse: "Humble yourselves before the Lord, and he will lift you up.", ref: "James 4:10" },
+
+  { verse: "The LORD will guide you always; he will satisfy your needs.", ref: "Isaiah 58:11" },
+  { verse: "Blessed are the peacemakers, for they will be called children of God.", ref: "Matthew 5:9" },
+  { verse: "Come to me, all you who are weary and burdened, and I will give you rest.", ref: "Matthew 11:28" },
+  { verse: "We live by faith, not by sight.", ref: "2 Corinthians 5:7" },
+  { verse: "Since we live by the Spirit, let us keep in step with the Spirit.", ref: "Galatians 5:25" },
+
+  { verse: "The LORD is close to the brokenhearted and saves those who are crushed in spirit.", ref: "Psalm 34:18" },
+  { verse: "He gives strength to the weary and increases the power of the weak.", ref: "Isaiah 40:29" },
+  { verse: "The LORD is good, a refuge in times of trouble.", ref: "Nahum 1:7" },
+  { verse: "Because of the LORD’s great love we are not consumed.", ref: "Lamentations 3:22" },
+  { verse: "The one who calls you is faithful, and he will do it.", ref: "1 Thessalonians 5:24" },{ verse: "Trust in the LORD forever, for the LORD himself is the Rock eternal.", ref: "Isaiah 26:4" },
+  { verse: "The LORD is my light and my salvation—whom shall I fear?", ref: "Psalm 27:1" },
+  { verse: "When anxiety was great within me, your consolation brought me joy.", ref: "Psalm 94:19" },
+  { verse: "The LORD is gracious and righteous; our God is full of compassion.", ref: "Psalm 116:5" },
+  { verse: "Those who hope in the LORD will renew their strength.", ref: "Isaiah 40:31" },
+
+  { verse: "My grace is sufficient for you, for my power is made perfect in weakness.", ref: "2 Corinthians 12:9" },
+  { verse: "The LORD will watch over your coming and going both now and forevermore.", ref: "Psalm 121:8" },
+  { verse: "The LORD is near to all who call on him, to all who call on him in truth.", ref: "Psalm 145:18" },
+  { verse: "He will never leave you nor forsake you.", ref: "Deuteronomy 31:6" },
+  { verse: "The LORD your God goes with you; he will never leave you nor forsake you.", ref: "Deuteronomy 31:8" },
+
+  { verse: "Be strong and courageous. Do not be afraid; do not be discouraged.", ref: "Joshua 1:9" },
+  { verse: "The LORD is with me; I will not be afraid.", ref: "Psalm 118:6" },
+  { verse: "God is our refuge and strength, an ever-present help in trouble.", ref: "Psalm 46:1" },
+  { verse: "The LORD is good to those whose hope is in him.", ref: "Lamentations 3:25" },
+  { verse: "Surely God is my salvation; I will trust and not be afraid.", ref: "Isaiah 12:2" },
+
+  { verse: "The LORD will keep you from all harm—he will watch over your life.", ref: "Psalm 121:7" },
+  { verse: "You will keep in perfect peace those whose minds are steadfast.", ref: "Isaiah 26:3" },
+  { verse: "Cast your cares on the LORD and he will sustain you.", ref: "Psalm 55:22" },
+  { verse: "The LORD gives wisdom; from his mouth come knowledge and understanding.", ref: "Proverbs 2:6" },
+  { verse: "The steps of a person are directed by the LORD.", ref: "Proverbs 20:24" },
+
+  { verse: "May the God of peace be with you all.", ref: "Romans 15:33" },
+  { verse: "Let us run with perseverance the race marked out for us.", ref: "Hebrews 12:1" },
+  { verse: "Now faith is confidence in what we hope for and assurance about what we do not see.", ref: "Hebrews 11:1" },
+  { verse: "The LORD will fulfill his purpose for me.", ref: "Psalm 138:8" },
+  { verse: "The LORD is my strength and my shield; my heart trusts in him.", ref: "Psalm 28:7" },{ verse: "The LORD is righteous in all his ways and faithful in all he does.", ref: "Psalm 145:17" },
+  { verse: "I wait for the LORD, my whole being waits, and in his word I put my hope.", ref: "Psalm 130:5" },
+  { verse: "The LORD is my strength and my defense; he has become my salvation.", ref: "Isaiah 12:2" },
+  { verse: "Blessed are all who take refuge in him.", ref: "Psalm 2:12" },
+  { verse: "The LORD upholds all who fall and lifts up all who are bowed down.", ref: "Psalm 145:14" },
+
+  { verse: "Those who look to him are radiant; their faces are never covered with shame.", ref: "Psalm 34:5" },
+  { verse: "The LORD makes firm the steps of the one who delights in him.", ref: "Psalm 37:23" },
+  { verse: "The LORD is gracious and compassionate, slow to anger and rich in love.", ref: "Psalm 103:8" },
+  { verse: "He refreshes my soul. He guides me along the right paths for his name’s sake.", ref: "Psalm 23:3" },
+  { verse: "The LORD is my portion; therefore I will wait for him.", ref: "Lamentations 3:24" },
+
+  { verse: "The LORD gives sight to the blind, the LORD lifts up those who are bowed down.", ref: "Psalm 146:8" },
+  { verse: "The LORD will vindicate his people and have compassion on his servants.", ref: "Deuteronomy 32:36" },
+  { verse: "The LORD is good, his love endures forever; his faithfulness continues through all generations.", ref: "Psalm 100:5" },
+  { verse: "The LORD will bless his people with peace.", ref: "Psalm 29:11" },
+  { verse: "You are my refuge and my shield; I have put my hope in your word.", ref: "Psalm 119:114" },
+
+  { verse: "The LORD will guide you always; he will satisfy your needs in a sun-scorched land.", ref: "Isaiah 58:11" },
+  { verse: "The LORD is near to those who have a broken heart.", ref: "Psalm 34:18" },
+  { verse: "The LORD gives strength to the weary and increases the power of the weak.", ref: "Isaiah 40:29" },
+  { verse: "The LORD is faithful to all his promises and loving toward all he has made.", ref: "Psalm 145:13" },
+  { verse: "The LORD will keep you from all harm—he will watch over your life.", ref: "Psalm 121:7" },
+
+  { verse: "The LORD is my helper; I will not be afraid.", ref: "Hebrews 13:6" },
+  { verse: "The LORD is compassionate and gracious, slow to anger, abounding in love.", ref: "Psalm 103:8" },
+  { verse: "The LORD will guard your heart and your mind in Christ Jesus.", ref: "Philippians 4:7" },
+  { verse: "The LORD is good to all; he has compassion on all he has made.", ref: "Psalm 145:9" },
+  { verse: "The LORD will fight for you; you need only to be still.", ref: "Exodus 14:14" },{ verse: "The Lord will guide you always; he will satisfy your needs in a sun-scorched land.", ref: "Isaiah 58:11" },
+{ verse: "Commit your work to the Lord, and your plans will be established.", ref: "Proverbs 16:3" },
+{ verse: "Be still before the Lord and wait patiently for him.", ref: "Psalm 37:7" },
+{ verse: "Those who trust in the Lord will find new strength.", ref: "Isaiah 40:31" },
+{ verse: "The steps of a person are established by the Lord.", ref: "Psalm 37:23" },
+{ verse: "I will instruct you and teach you in the way you should go.", ref: "Psalm 32:8" },
+{ verse: "The Lord is near to all who call on him.", ref: "Psalm 145:18" },
+{ verse: "In repentance and rest is your salvation, in quietness and trust is your strength.", ref: "Isaiah 30:15" },
+{ verse: "The Lord is good to those who wait for him.", ref: "Lamentations 3:25" },
+{ verse: "It is good to wait quietly for the salvation of the Lord.", ref: "Lamentations 3:26" },
+
+{ verse: "You will keep in perfect peace those whose minds are steadfast.", ref: "Isaiah 26:3" },
+{ verse: "Trust in the Lord with all your heart.", ref: "Proverbs 3:5" },
+{ verse: "The Lord is my shepherd; I lack nothing.", ref: "Psalm 23:1" },
+{ verse: "The Lord will fight for you; you need only to be still.", ref: "Exodus 14:14" },
+{ verse: "Those who hope in the Lord will renew their strength.", ref: "Isaiah 40:31" },
+{ verse: "The Lord gives wisdom; from his mouth come knowledge and understanding.", ref: "Proverbs 2:6" },
+{ verse: "The Lord is close to the brokenhearted.", ref: "Psalm 34:18" },
+{ verse: "The Lord is faithful to all his promises.", ref: "Psalm 145:13" },
+{ verse: "The Lord watches over your coming and going.", ref: "Psalm 121:8" },
+{ verse: "The Lord will keep you from all harm.", ref: "Psalm 121:7" },
+
+{ verse: "The Lord is a refuge for the oppressed.", ref: "Psalm 9:9" },
+{ verse: "The Lord blesses his people with peace.", ref: "Psalm 29:11" },
+{ verse: "The Lord gives strength to his people.", ref: "Psalm 68:35" },
+{ verse: "The Lord is righteous in all his ways.", ref: "Psalm 145:17" },
+{ verse: "The Lord upholds all who fall.", ref: "Psalm 145:14" },{ verse: "Whether you turn to the right or to the left, your ears will hear a voice behind you, saying, This is the way; walk in it.", ref: "Isaiah 30:21" },
+{ verse: "The Lord makes firm the steps of the one who delights in him.", ref: "Psalm 37:23" },
+{ verse: "The Lord is good, a refuge in times of trouble.", ref: "Nahum 1:7" },
+{ verse: "The Lord is my light and my salvation—whom shall I fear?", ref: "Psalm 27:1" },
+{ verse: "My help comes from the Lord, the Maker of heaven and earth.", ref: "Psalm 121:2" },
+
+{ verse: "The Lord will fulfill his purpose for me.", ref: "Psalm 138:8" },
+{ verse: "The Lord gives strength to those who are weary.", ref: "Isaiah 40:29" },
+{ verse: "The Lord is close to all who call on him in truth.", ref: "Psalm 145:18" },
+{ verse: "The Lord gives wisdom; knowledge and understanding come from him.", ref: "Proverbs 2:6" },
+{ verse: "The Lord is my rock, my fortress and my deliverer.", ref: "Psalm 18:2" },
+
+{ verse: "The Lord is compassionate and gracious, slow to anger and abounding in love.", ref: "Psalm 103:8" },
+{ verse: "The Lord will watch over your life.", ref: "Psalm 121:7" },
+{ verse: "The Lord gives peace to those who trust him.", ref: "Isaiah 26:12" },
+{ verse: "The Lord is faithful to all his promises.", ref: "Psalm 145:13" },
+{ verse: "The Lord hears the cry of the righteous.", ref: "Psalm 34:17" },
+
+{ verse: "The Lord upholds all who fall and lifts up all who are bowed down.", ref: "Psalm 145:14" },
+{ verse: "The Lord will guide you continually.", ref: "Isaiah 58:11" },
+{ verse: "The Lord is a stronghold in times of trouble.", ref: "Psalm 9:9" },
+{ verse: "The Lord gives strength to his people.", ref: "Psalm 29:11" },
+{ verse: "The Lord is near to the brokenhearted.", ref: "Psalm 34:18" },
+
+{ verse: "The Lord blesses those who trust in him.", ref: "Jeremiah 17:7" },
+{ verse: "The Lord will not forsake his people.", ref: "Psalm 94:14" },
+{ verse: "The Lord is my strength and my shield.", ref: "Psalm 28:7" },
+{ verse: "The Lord directs the steps of the godly.", ref: "Proverbs 16:9" },
+{ verse: "The Lord gives rest to the weary.", ref: "Matthew 11:28" },{ verse: "Trust in the Lord with all your heart and do not lean on your own understanding.", ref: "Proverbs 3:5" },
+{ verse: "In all your ways submit to him, and he will make your paths straight.", ref: "Proverbs 3:6" },
+{ verse: "The Lord your God is with you wherever you go.", ref: "Joshua 1:9" },
+{ verse: "Cast your cares on the Lord and he will sustain you.", ref: "Psalm 55:22" },
+{ verse: "Those who look to him are radiant; their faces are never covered with shame.", ref: "Psalm 34:5" },
+
+{ verse: "The Lord is gracious and righteous; our God is full of compassion.", ref: "Psalm 116:5" },
+{ verse: "He guides the humble in what is right and teaches them his way.", ref: "Psalm 25:9" },
+{ verse: "The plans of the Lord stand firm forever.", ref: "Psalm 33:11" },
+{ verse: "I know that the Lord secures justice for the poor.", ref: "Psalm 140:12" },
+{ verse: "The Lord is good to all; he has compassion on all he has made.", ref: "Psalm 145:9" },
+
+{ verse: "You will go out in joy and be led forth in peace.", ref: "Isaiah 55:12" },
+{ verse: "The Lord longs to be gracious to you; blessed are all who wait for him.", ref: "Isaiah 30:18" },
+{ verse: "The Sovereign Lord helps me; therefore I will not be disgraced.", ref: "Isaiah 50:7" },
+{ verse: "The Lord your God takes delight in you.", ref: "Zephaniah 3:17" },
+{ verse: "The Lord is slow to anger but great in power.", ref: "Nahum 1:3" },
+
+{ verse: "Blessed is the one who trusts in the Lord, whose confidence is in him.", ref: "Jeremiah 17:7" },
+{ verse: "Call to me and I will answer you.", ref: "Jeremiah 33:3" },
+{ verse: "The Lord is good to those whose hope is in him.", ref: "Lamentations 3:25" },
+{ verse: "The Lord does not abandon the faithful.", ref: "Psalm 37:28" },
+{ verse: "The Lord watches over you.", ref: "Psalm 121:5" },
+
+{ verse: "The Lord gives strength to his people; the Lord blesses his people with peace.", ref: "Psalm 29:11" },
+{ verse: "The Lord is my strength and my defense.", ref: "Psalm 118:14" },
+{ verse: "The Lord is good to those who take refuge in him.", ref: "Nahum 1:7" },
+{ verse: "The Lord gives wisdom generously to all without finding fault.", ref: "James 1:5" },
+{ verse: "May the God of hope fill you with all joy and peace as you trust in him.", ref: "Romans 15:13" },{ verse: "The Lord will keep you in all your ways.", ref: "Psalm 91:11" },
+{ verse: "The Lord is my strength and my song; he has become my salvation.", ref: "Exodus 15:2" },
+{ verse: "The Lord gives grace and glory; no good thing does he withhold.", ref: "Psalm 84:11" },
+{ verse: "The Lord will perfect what concerns me.", ref: "Psalm 138:8" },
+{ verse: "The Lord is my helper; I will not be afraid.", ref: "Hebrews 13:6" },
+
+{ verse: "The Lord is good to those who hope in him.", ref: "Lamentations 3:25" },
+{ verse: "The Lord renews my life; he leads me along the right paths.", ref: "Psalm 23:3" },
+{ verse: "The Lord is faithful, and he will strengthen you and protect you.", ref: "2 Thessalonians 3:3" },
+{ verse: "The Lord is near; do not be anxious about anything.", ref: "Philippians 4:5–6" },
+{ verse: "The Lord gives wisdom to the wise.", ref: "Daniel 2:21" },
+
+{ verse: "The Lord hears you when you call to him for help.", ref: "Psalm 4:3" },
+{ verse: "The Lord will guard your heart and your mind.", ref: "Philippians 4:7" },
+{ verse: "The Lord is my portion; therefore I will wait for him.", ref: "Lamentations 3:24" },
+{ verse: "The Lord gives rest to those he loves.", ref: "Psalm 127:2" },
+{ verse: "The Lord is my shield, my glorious one.", ref: "Psalm 3:3" },
+
+{ verse: "The Lord strengthens the bars of your gates.", ref: "Psalm 147:13" },
+{ verse: "The Lord delights in those who fear him, who put their hope in his unfailing love.", ref: "Psalm 147:11" },
+{ verse: "The Lord gives light to my darkness.", ref: "2 Samuel 22:29" },
+{ verse: "The Lord watches over the way of the righteous.", ref: "Psalm 1:6" },
+{ verse: "The Lord is my refuge and my fortress.", ref: "Psalm 91:2" },
+
+{ verse: "The Lord will guide you into all truth.", ref: "John 16:13" },
+{ verse: "The Lord is compassionate and merciful.", ref: "James 5:11" },
+{ verse: "The Lord is not slow in keeping his promise.", ref: "2 Peter 3:9" },
+{ verse: "The Lord is able to do immeasurably more than all we ask.", ref: "Ephesians 3:20" },
+{ verse: "The Lord strengthens me.", ref: "Philippians 4:13" },
+
+{ verse: "The Lord has plans to give you hope and a future.", ref: "Jeremiah 29:11" },
+{ verse: "The Lord gives peace at all times and in every way.", ref: "2 Thessalonians 3:16" },
+{ verse: "The Lord is my chosen portion and my cup.", ref: "Psalm 16:5" },
+{ verse: "The Lord will sustain you to the end.", ref: "1 Corinthians 1:8" },
+{ verse: "The Lord is gracious to all who call on him.", ref: "Joel 2:32" },{ verse: "The Lord is with me; I will not be afraid.", ref: "Psalm 118:6" },
+{ verse: "The Lord is my strength and my defense.", ref: "Isaiah 12:2" },
+{ verse: "The Lord crowns the humble with victory.", ref: "Psalm 149:4" },
+{ verse: "The Lord gives sight to the blind.", ref: "Psalm 146:8" },
+{ verse: "The Lord lifts up those who are bowed down.", ref: "Psalm 146:8" },
+
+{ verse: "The Lord is trustworthy in all he promises.", ref: "Psalm 145:13" },
+{ verse: "The Lord hears my voice when I call to him.", ref: "Psalm 116:1" },
+{ verse: "The Lord is my banner.", ref: "Exodus 17:15" },
+{ verse: "The Lord makes peace your border.", ref: "Psalm 147:14" },
+{ verse: "The Lord protects all who love him.", ref: "Psalm 145:20" },
+
+{ verse: "The Lord will strengthen your heart as you wait for him.", ref: "Psalm 31:24" },
+{ verse: "The Lord is my chosen portion.", ref: "Psalm 119:57" },
+{ verse: "The Lord satisfies the thirsty and fills the hungry with good things.", ref: "Psalm 107:9" },
+{ verse: "The Lord surrounds his people.", ref: "Psalm 125:2" },
+{ verse: "The Lord is my refuge from generation to generation.", ref: "Psalm 90:1" },
+
+{ verse: "The Lord gives victory through many or through few.", ref: "1 Samuel 14:6" },
+{ verse: "The Lord directs our steps.", ref: "Proverbs 20:24" },
+{ verse: "The Lord gives understanding to the simple.", ref: "Psalm 119:130" },
+{ verse: "The Lord restores the fortunes of his people.", ref: "Psalm 14:7" },
+{ verse: "The Lord makes firm the steps of the faithful.", ref: "Psalm 37:23" },
+
+{ verse: "The Lord is my inheritance.", ref: "Numbers 18:20" },
+{ verse: "The Lord will not abandon those who seek him.", ref: "Psalm 9:10" },
+{ verse: "The Lord brings joy to the heart.", ref: "Psalm 19:8" },
+{ verse: "The Lord guards the way of his faithful ones.", ref: "Psalm 97:10" },
+{ verse: "The Lord reigns forever.", ref: "Psalm 146:10" },
+
+{ verse: "The Lord is faithful to strengthen you.", ref: "2 Thessalonians 3:3" },
+{ verse: "The Lord gives endurance and encouragement.", ref: "Romans 15:5" },
+{ verse: "The Lord is rich in mercy.", ref: "Ephesians 2:4" },
+{ verse: "The Lord comforts us in all our troubles.", ref: "2 Corinthians 1:4" },
+{ verse: "The Lord is working for the good of those who love him.", ref: "Romans 8:28" },
+
+{ verse: "The Lord fills you with joy in his presence.", ref: "Psalm 16:11" },
+{ verse: "The Lord is a shield around me.", ref: "Psalm 3:3" },
+{ verse: "The Lord gives favor and honor.", ref: "Psalm 84:11" },
+{ verse: "The Lord is my strong tower.", ref: "Proverbs 18:10" },
+{ verse: "The Lord will never leave you nor forsake you.", ref: "Deuteronomy 31:6" },
+
+{ verse: "The Lord refreshes the weary.", ref: "Jeremiah 31:25" },
+{ verse: "The Lord gives grace to the humble.", ref: "James 4:6" }
+];
+
+
+        function generateVerse() {
+            const verseEl = document.getElementById('verse');
+            const refEl = document.getElementById('reference');
+            const content = document.getElementById('verse-content');
+
+            // Pick a random verse
+            const randomIndex = Math.floor(Math.random() * bibleVerses.length);
+            const selected = bibleVerses[randomIndex];
+
+            // Trigger animation
+            content.classList.remove('fade-in');
+            void content.offsetWidth; 
+            content.classList.add('fade-in');
+
+            // Update content
+            verseEl.innerText = `"${selected.verse}"`;
+            refEl.innerText = selected.ref;
+        }
+    </script>
+</body>
+</html>
